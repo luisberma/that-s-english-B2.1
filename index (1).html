@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>That's English! B2.1 Daily</title>
+  <meta name="theme-color" content="#58cc02" />
+  <style>
+    :root {
+      --green: #58cc02;
+      --green-dark: #46a302;
+      --blue: #1cb0f6;
+      --blue-dark: #1488c2;
+      --red: #ff4b4b;
+      --red-dark: #d93838;
+      --yellow: #ffc800;
+      --yellow-dark: #e5a900;
+      --purple: #ce82ff;
+      --purple-dark: #a568cc;
+      --bg: #f7f7f7;
+      --card: #ffffff;
+      --text: #3c3c3c;
+      --muted: #777777;
+      --border: #e5e5e5;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--card);
+      position: relative;
+      box-shadow: 0 0 24px rgba(0,0,0,0.06);
+    }
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #fff;
+      border-bottom: 2px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .stat { display: flex; align-items: center; gap: 5px; }
+    .stat.streak { color: #ff9600; }
+    .stat.xp { color: var(--blue); }
+    .stat.hearts { color: var(--red); }
+
+    /* Views */
+    .view { display: none; padding: 16px; }
+    .view.active { display: block; }
+    .view.quiz-view { padding-bottom: 190px; }
+
+    /* Buttons 3D */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .btn:active { transform: translateY(3px); }
+    .btn-green { background: var(--green); color: #fff; box-shadow: 0 4px 0 var(--green-dark); }
+    .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 4px 0 var(--blue-dark); }
+    .btn-red { background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--red-dark); }
+    .btn-gray { background: #fff; color: var(--text); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); }
+    .btn-sm { padding: 9px 12px; font-size: 13px; border-radius: 12px; width: auto; text-transform: none; }
+
+    /* Header Card */
+    .hero {
+      background: linear-gradient(135deg, #1cb0f6, #58cc02);
+      color: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 21px; }
+    .hero p { margin: 0 0 14px; font-size: 14px; opacity: 0.95; line-height: 1.4; }
+
+    /* Unit Cards */
+    .unit-list { display: flex; flex-direction: column; gap: 12px; }
+    .unit-card {
+      border: 2px solid var(--border);
+      border-bottom-width: 4px;
+      border-radius: 18px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+    .unit-card:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .unit-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; flex-shrink: 0; background: #eef9ff;
+    }
+    .unit-info { flex: 1; min-width: 0; }
+    .unit-title { font-weight: 800; font-size: 15px; margin-bottom: 3px; }
+    .unit-sub { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .progress-bar {
+      height: 8px; background: #e5e5e5; border-radius: 99px; overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--green); border-radius: 99px; transition: width 0.3s; }
+
+    /* Quiz Header */
+    .quiz-head {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+    }
+    .close-btn {
+      background: none; border: none; font-size: 24px; color: var(--muted); cursor: pointer; padding: 2px 6px;
+    }
+    .timer-pill {
+      background: #fff4d6; color: #b88200; font-weight: 800; font-size: 13px;
+      padding: 4px 10px; border-radius: 99px; flex-shrink: 0;
+    }
+    .q-type {
+      font-size: 12px; font-weight: 800; text-transform: uppercase;
+      color: var(--purple-dark); margin-bottom: 6px;
+    }
+    .q-prompt {
+      font-size: 20px; font-weight: 800; line-height: 1.35; margin: 0 0 12px;
+    }
+    .audio-row {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center;
+    }
+    .audio-note { font-size: 12px; color: var(--muted); }
+
+    /* Options */
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .option {
+      border: 2px solid var(--border);
+      border-bottom-width: 4px;
+      border-radius: 16px;
+      padding: 13px 15px;
+      background: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .option.selected { border-color: var(--blue); background: #ddf4ff; color: var(--blue-dark); }
+    .option.correct { border-color: var(--green); background: #d7ffb8; color: var(--green-dark); }
+    .option.wrong { border-color: var(--red); background: #ffdfe0; color: var(--red-dark); }
+
+    /* Word Bank */
+    .wb-answer {
+      min-height: 54px; border: 2px dashed #d0d0d0; border-radius: 16px;
+      padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; background: #fafafa;
+    }
+    .wb-bank { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 2px solid var(--border); border-bottom-width: 3px;
+      background: #fff; border-radius: 12px; padding: 8px 12px;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+
+    /* Check Button area */
+    .quiz-actions { margin-top: 20px; }
+
+    /* Feedback Drawer - Centered & Scrollable */
+    .feedback-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 -6px 24px rgba(0,0,0,0.12);
+    }
+    .feedback-bar.show { display: block; }
+    .feedback-bar.ok { background: #d7ffb8; border-top: 3px solid var(--green); }
+    .feedback-bar.err { background: #ffdfe0; border-top: 3px solid var(--red); }
+    .feedback-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 18px 20px 22px;
+      max-height: 50vh;
+      overflow-y: auto;
+      text-align: center;
+    }
+    .fb-title {
+      font-size: 19px; font-weight: 900; margin: 0 0 8px;
+    }
+    .feedback-bar.ok .fb-title { color: var(--green-dark); }
+    .feedback-bar.err .fb-title { color: var(--red-dark); }
+    .fb-answer-box {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 8px auto 10px;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text);
+      word-break: break-word;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .fb-expl {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #2f2f2f;
+      margin: 0 0 14px;
+      word-break: break-word;
+    }
+
+    /* Progress Stats */
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;
+    }
+    .stat-card {
+      border: 2px solid var(--border); border-radius: 16px; padding: 14px; text-align: center;
+    }
+    .stat-val { font-size: 26px; font-weight: 900; color: var(--blue); }
+    .stat-lbl { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+    .backup-box {
+      border: 2px solid var(--border); border-radius: 16px; padding: 14px; margin-top: 14px;
+    }
+    .backup-box h3 { margin: 0 0 8px; font-size: 15px; }
+    textarea {
+      width: 100%; border: 2px solid var(--border); border-radius: 12px;
+      padding: 10px; font-size: 12px; font-family: monospace; min-height: 70px; margin-bottom: 8px;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: #fff; border-top: 2px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 480px; margin: 0 auto; display: flex; justify-content: space-around; padding: 8px 0 10px;
+    }
+    .nav-btn {
+      background: none; border: none; font-weight: 800; font-size: 12px; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .nav-btn span.ico { font-size: 22px; }
+    .nav-btn.active { color: var(--blue); }
+
+    /* Summary Card */
+    .summary-card {
+      text-align: center; padding: 24px 16px;
+    }
+    .summary-card .big-ico { font-size: 58px; margin-bottom: 10px; }
+    .summary-card h2 { margin: 0 0 8px; font-size: 24px; }
+    .summary-card p { color: var(--muted); margin: 0 0 20px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="stat streak">🔥 <span id="topStreak">0</span></div>
+    <div class="stat xp">⚡ <span id="topXP">0</span> XP</div>
+    <div class="stat hearts">❤️ <span id="topHearts">5</span></div>
+  </div>
+
+  <!-- VIEW 1: APRENDER -->
+  <div id="viewLearn" class="view active">
+    <div class="hero">
+      <h1>That's English! B2.1 Daily</h1>
+      <p>Tu repaso diario de 5 minutos con vocabulario, pronunciación IPA, gramática y tiempos verbales de las Unidades 1 a 9.</p>
+      <button class="btn btn-gray" style="color:#1488c2;" onclick="startQuickSession()">⚡ Empezar repaso rápido (5 min)</button>
+    </div>
+    <div class="unit-list" id="unitList"></div>
+  </div>
+
+  <!-- VIEW 2: QUIZ -->
+  <div id="viewQuiz" class="view quiz-view">
+    <div class="quiz-head">
+      <button class="close-btn" onclick="exitQuiz()">✕</button>
+      <div class="progress-bar" style="flex:1;"><div class="progress-fill" id="quizProgress" style="width:0%"></div></div>
+      <div class="timer-pill" id="quizTimer">05:00</div>
+    </div>
+    <div id="quizBody"></div>
+    <div class="quiz-actions">
+      <button class="btn btn-green" id="checkBtn" onclick="checkAnswer()" disabled>Comprobar</button>
+    </div>
+  </div>
+
+  <!-- VIEW 3: PROGRESO -->
+  <div id="viewProgress" class="view">
+    <h2 style="margin:0 0 14px;">Tu progreso</h2>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" id="stStreak">0</div><div class="stat-lbl">Racha (días)</div></div>
+      <div class="stat-card"><div class="stat-val" id="stXP">0</div><div class="stat-lbl">XP Total</div></div>
+      <div class="stat-card"><div class="stat-val" id="stAcc">0%</div><div class="stat-lbl">Precisión</div></div>
+      <div class="stat-card"><div class="stat-val" id="stWrong">0</div><div class="stat-lbl">Errores pendientes</div></div>
+    </div>
+    <button class="btn btn-blue" onclick="startWrongSession()">🔁 Repasar mis fallos</button>
+    <div class="backup-box">
+      <h3>💾 Copia de seguridad de progreso</h3>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">Por si cambias de móvil o limpias el navegador, exporta o pega aquí tu código.</p>
+      <textarea id="backupArea" placeholder="Pulsa Exportar para ver tu código o pega aquí uno para restaurar..."></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-gray btn-sm" style="flex:1;" onclick="exportProgress()">Exportar</button>
+        <button class="btn btn-green btn-sm" style="flex:1;" onclick="importProgress()">Restaurar</button>
+        <button class="btn btn-gray btn-sm" style="flex:1 1 100%;" onclick="resetRotation()">🔄 Reiniciar rotación de preguntas</button>
+      </div>
+    <script>
+    function resetRotation() {
+      state.recentIds = [];
+      state.seenIds = [];
+      saveState();
+      alert("Rotación reiniciada: volverán a priorizarse preguntas nuevas.");
+    }
+    </script>
+    </div>
+  </div>
+
+  <!-- VIEW 4: SUMMARY -->
+  <div id="viewSummary" class="view">
+    <div class="summary-card">
+      <div class="big-ico">🎉</div>
+      <h2 id="sumTitle">¡Sesión completada!</h2>
+      <p id="sumText">Has practicado 5 minutos de That's English! B2.1.</p>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val" id="sumXP">+0</div><div class="stat-lbl">XP ganado</div></div>
+        <div class="stat-card"><div class="stat-val" id="sumAcc">0%</div><div class="stat-lbl">Precisión</div></div>
+      </div>
+      <button class="btn btn-green" onclick="switchTab('learn')">Volver a unidades</button>
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK BAR -->
+<div id="feedbackBar" class="feedback-bar">
+  <div class="feedback-inner">
+    <div class="fb-title" id="fbTitle"></div>
+    <div class="fb-answer-box" id="fbAnswerBox" style="display:none;"></div>
+    <div id="fbAudioWrap" style="margin-bottom:10px;display:none;">
+      <button class="btn btn-gray btn-sm" onclick="speakAnswer()">🔊 Oír respuesta</button>
+    </div>
+    <p class="fb-expl" id="fbExpl"></p>
+    <button class="btn" id="fbNextBtn" onclick="nextQuestion()">Continuar</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottomNav">
+  <div class="nav-inner">
+    <button class="nav-btn active" id="navLearn" onclick="switchTab('learn')"><span class="ico">📚</span>Aprender</button>
+    <button class="nav-btn" id="navQuick" onclick="startQuickSession()"><span class="ico">⏱️</span>5 Min</button>
+    <button class="nav-btn" id="navProgress" onclick="switchTab('progress')"><span class="ico">📊</span>Progreso</button>
+  </div>
+</div>
+
+<script>
+const UNITS = [
+  { id: 1, icon: "🌍", title: "Unit 1: Geografía y Clima", desc: "Artículo 'the', comparativos y accidentes geográficos" },
+  { id: 2, icon: "🧬", title: "Unit 2: Ciencia y Ética", desc: "Phrasal verbs, Zero Conditional y propósito" },
+  { id: 3, icon: "⏳", title: "Unit 3: Edad y Vida", desc: "Condicionales 1ª, 2ª y 3ª, unless / in case" },
+  { id: 4, icon: "👨‍👩‍👧", title: "Unit 4: Familia y Costumbres", desc: "Question tags, sugerencias y énfasis con do/did" },
+  { id: 5, icon: "🎬", title: "Unit 5: Cine y Arte", desc: "Voz pasiva, so / such ... that" },
+  { id: 6, icon: "🤝", title: "Unit 6: Solidaridad", desc: "Wish / If only y formación de palabras con sufijos" },
+  { id: 7, icon: "🚀", title: "Unit 7: Futuro y Tecnología", desc: "Will, Future Continuous y Future Perfect" },
+  { id: 8, icon: "🕵️", title: "Unit 8: Crimen y Justicia", desc: "Rob/steal/burgle, look/seem y cláusulas de relativo" },
+  { id: 9, icon: "🍀", title: "Unit 9: Supersticiones", desc: "Keep on/carry on + -ing, will/would habituales y preposiciones" },
+  { id: 10, icon: "⚡", title: "Tiempos Verbales y Modales", desc: "Repaso global de Verbos y Modales B2.1" }
+];
+
+const QUESTIONS = [
+  // UNIT 1
+  { id:"u1_1", unit:1, type:"mc", prompt:"¿Qué significa 'cliff'?", speak:"cliff", options:["Acantilado","Cañón","Fiordo","Llanura"], answer:"Acantilado", expl:"'cliff' /klɪf/ significa acantilado (Unit 1 Wordlist)." },
+  { id:"u1_2", unit:1, type:"mc", prompt:"Completa: ___ Nile flows into ___ Mediterranean Sea.", speak:"The Nile flows into the Mediterranean Sea.", options:["The / the","- / the","The / -","- / -"], answer:"The / the", expl:"Usamos 'the' con nombres propios de ríos, mares y océanos." },
+  { id:"u1_3", unit:1, type:"mc", prompt:"¿Cómo se traduce 'isolated'?", speak:"isolated", options:["Aislado","Superpoblado","Húmedo","Fértil"], answer:"Aislado", expl:"'isolated' /ˈaɪsəˌleɪtɪd/ = aislado." },
+  { id:"u1_4", unit:1, type:"mc", prompt:"The weather in Florida is the same ___ in Cuba.", speak:"The weather in Florida is the same as in Cuba.", options:["as","from","to","than"], answer:"as", expl:"La preposición correcta es: 'the same as', 'different from', 'similar to'." },
+  { id:"u1_5", unit:1, type:"mc", prompt:"¿Qué significa 'shallow'?", speak:"shallow", options:["Poco profundo","Profundo","Estrecho","Templado"], answer:"Poco profundo", expl:"'shallow' /ˈʃæləʊ/ es lo opuesto a 'deep' (profundo)." },
+  { id:"u1_6", unit:1, type:"wb", prompt:"Ordena la frase (doble comparativo):", speak:"The colder the country, the harder it becomes.", words:["The","colder","the","country,","the","harder","it","becomes."], answer:"The colder the country, the harder it becomes.", expl:"Doble comparativo: 'The + comparativo..., the + comparativo...'." },
+
+  // UNIT 2
+  { id:"u2_1", unit:2, type:"mc", prompt:"¿Qué significa 'carry out' (an experiment)?", speak:"carry out an experiment", options:["Llevar a cabo","Posponer","Prohibir","Averiguar"], answer:"Llevar a cabo", expl:"'carry out' es un phrasal verb separable que significa realizar / llevar a cabo." },
+  { id:"u2_2", unit:2, type:"mc", prompt:"Elige la opción correcta (phrasal verb separable):", speak:"We need to carry them out.", options:["We need to carry them out.","We need to carry out them.","We need carry out them.","We need them carry out."], answer:"We need to carry them out.", expl:"Cuando el objeto de un phrasal verb separable es un pronombre, va entre el verbo y la partícula." },
+  { id:"u2_3", unit:2, type:"mc", prompt:"¿Qué significa 'GMF' en el temario?", speak:"genetically modified food", options:["Genetically modified food","General medical force","Green mountain farm","Global market fund"], answer:"Genetically modified food", expl:"GMF = Genetically Modified Food (alimentos modificados genéticamente)." },
+  { id:"u2_4", unit:2, type:"mc", prompt:"If you ___ a burning match, you get burnt.", speak:"If you touch a burning match, you get burnt.", options:["touch","touched","will touch","would touch"], answer:"touch", expl:"Zero Conditional (verdades universales): If + Present Simple, Present Simple." },
+  { id:"u2_5", unit:2, type:"mc", prompt:"This money is ___ buying new equipment.", speak:"This money is for buying new equipment.", options:["for","to","in order","so that"], answer:"for", expl:"Para expresar el propósito de un objeto o acción usamos 'for + -ing'." },
+
+  // UNIT 3
+  { id:"u3_1", unit:3, type:"mc", prompt:"¿Qué significa 'be over the hill'?", speak:"be over the hill", options:["Haber pasado su mejor momento (mayor)","Estar en plena juventud","Superar un problema","Vivir en la montaña"], answer:"Haber pasado su mejor momento (mayor)", expl:"Expresión útil de Unit 3: 'be over the hill' = ya no ser joven / haber pasado la flor de la vida." },
+  { id:"u3_2", unit:3, type:"mc", prompt:"Completa (2ª condicional): If I ___ rich, I would retire young.", speak:"If I were rich, I would retire young.", options:["were","am","will be","had been"], answer:"were", expl:"Second Conditional: If + Past Simple (were es más formal con I/he/she/it), would + infinitivo." },
+  { id:"u3_3", unit:3, type:"mc", prompt:"You will have health problems ___ you stop smoking.", speak:"You will have health problems unless you stop smoking.", options:["unless","in case","if","provided"], answer:"unless", expl:"'unless' significa 'a menos que' (equivale a 'if not')." },
+  { id:"u3_4", unit:3, type:"mc", prompt:"If I ___ earlier, I wouldn't have met my wife.", speak:"If I had retired earlier, I wouldn't have met my wife.", options:["had retired","retired","would retire","have retired"], answer:"had retired", expl:"Third Conditional (pasado imposible): If + Past Perfect, would/wouldn't + have + participio." },
+  { id:"u3_5", unit:3, type:"mc", prompt:"¿Qué significa 'life expectancy'?", speak:"life expectancy", options:["Esperanza de vida","Estilo de vida","Jubilación","Vejez"], answer:"Esperanza de vida", expl:"'life expectancy' /laɪf ɪkˈspektənsi/ = esperanza de vida." },
+
+  // UNIT 4
+  { id:"u4_1", unit:4, type:"mc", prompt:"Añade la question tag: I'm your best friend, ___?", speak:"I'm your best friend, aren't I?", options:["aren't I","am I not","don't I","isn't I"], answer:"aren't I", expl:"La question tag de 'I am' en afirmativa es siempre 'aren't I?'." },
+  { id:"u4_2", unit:4, type:"mc", prompt:"Añade la question tag: Everyone knows what to do, ___?", speak:"Everyone knows what to do, don't they?", options:["don't they","doesn't he","isn't it","won't they"], answer:"don't they", expl:"Con 'everyone / everybody / someone' se usa el pronombre 'they' en la question tag." },
+  { id:"u4_3", unit:4, type:"mc", prompt:"Completa: Let's eat in a restaurant tonight, ___?", speak:"Let's eat in a restaurant tonight, shall we?", options:["shall we","will we","don't we","aren't we"], answer:"shall we", expl:"La question tag para 'Let's...' es siempre 'shall we?'." },
+  { id:"u4_4", unit:4, type:"mc", prompt:"¿Qué significa 'owe'?", speak:"owe", options:["Deber (dinero o un favor)","Poseer","Prometer","Divorciarse"], answer:"Deber (dinero o un favor)", expl:"'owe' /əʊ/ = deber." },
+  { id:"u4_5", unit:4, type:"mc", prompt:"¿Qué significa 'get on well'?", speak:"get on well", options:["Llevarse bien","Envejecer bien","Salir de casa","Cambiar de opinión"], answer:"Llevarse bien", expl:"'get on well' = llevarse bien con alguien." },
+
+  // UNIT 5
+  { id:"u5_1", unit:5, type:"mc", prompt:"It was ___ a good film that they gave it three Oscars.", speak:"It was such a good film that they gave it three Oscars.", options:["such","so","very","too"], answer:"such", expl:"Usamos 'such (a/an) + adjetivo + sustantivo + that'. Con adjetivo solo usamos 'so'." },
+  { id:"u5_2", unit:5, type:"mc", prompt:"¿Qué significa 'box office'?", speak:"box office", options:["Taquilla","Guion","Estreno","Banda sonora"], answer:"Taquilla", expl:"'box office' = taquilla (y también recaudación)." },
+  { id:"u5_3", unit:5, type:"mc", prompt:"Pasiva: They awarded an Oscar to the film.", speak:"The film was awarded an Oscar.", options:["The film was awarded an Oscar.","The film awarded an Oscar.","An Oscar awarded to the film.","The film has awarded an Oscar."], answer:"The film was awarded an Oscar.", expl:"Con verbos de dos complementos (give, award, offer...), el CI suele pasar a sujeto en pasiva." },
+  { id:"u5_4", unit:5, type:"mc", prompt:"¿Qué significa 'flop' en el cine?", speak:"flop", options:["Fracaso","Éxito rotundo","Obra maestra","Estreno"], answer:"Fracaso", expl:"'flop' /flɒp/ = fracaso comercial (opuesto a 'hit' o 'blockbuster')." },
+  { id:"u5_5", unit:5, type:"mc", prompt:"The film was ___ expensive that they lost money.", speak:"The film was so expensive that they lost money.", options:["so","such","such a","very"], answer:"so", expl:"Sujeto + verbo + 'so' + adjetivo/adverbio + 'that'." },
+
+  // UNIT 6
+  { id:"u6_1", unit:6, type:"mc", prompt:"Deseo sobre el presente: I wish I ___ more money.", speak:"I wish I had more money.", options:["had","have","will have","had had"], answer:"had", expl:"Para expresar deseos sobre el presente: 'wish / if only + Past Simple'." },
+  { id:"u6_2", unit:6, type:"mc", prompt:"Arrepentimiento pasado: If only we ___ paid more attention.", speak:"If only we had paid more attention.", options:["had","have","would","were"], answer:"had", expl:"Para expresar arrepentimiento por el pasado: 'wish / if only + Past Perfect'." },
+  { id:"u6_3", unit:6, type:"mc", prompt:"Diferencia: 'economical' significa...", speak:"economical", options:["Barato / económico","Relativo a la economía","Sin hogar","Caritativo"], answer:"Barato / económico", expl:"'economic' = relativo a la economía; 'economical' = barato / que ahorra dinero." },
+  { id:"u6_4", unit:6, type:"mc", prompt:"¿Qué significa 'raise funds'?", speak:"raise funds", options:["Recaudar fondos","Gastar dinero","Hacer un folleto","Firmar un contrato"], answer:"Recaudar fondos", expl:"'raise funds / money' = recaudar fondos." },
+  { id:"u6_5", unit:6, type:"mc", prompt:"¿Qué significa 'homeless'?", speak:"homeless", options:["Sin hogar","Discapacitado","Comprometido","Voluntario"], answer:"Sin hogar", expl:"'homeless' /ˈhəʊmləs/ (sufijo -less = sin)." },
+
+  // UNIT 7
+  { id:"u7_1", unit:7, type:"mc", prompt:"By Friday, they ___ the project.", speak:"By Friday, they will have completed the project.", options:["will have completed","will be completing","complete","have completed"], answer:"will have completed", expl:"Future Perfect (will + have + participio) para una acción terminada antes de un momento futuro." },
+  { id:"u7_2", unit:7, type:"mc", prompt:"This time next week I ___ in the Alps.", speak:"This time next week I'll be skiing in the Alps.", options:["will be skiing","will ski","will have skied","ski"], answer:"will be skiing", expl:"Future Continuous para una acción en desarrollo en un momento concreto del futuro." },
+  { id:"u7_3", unit:7, type:"mc", prompt:"Ten years from now, we won't be using keyboards ___.", speak:"Ten years from now, we won't be using keyboards anymore.", options:["anymore","still","already","yet"], answer:"anymore", expl:"Con Future Continuous en negativa usamos 'anymore' al final de la frase." },
+  { id:"u7_4", unit:7, type:"mc", prompt:"¿Qué significa 'evolve'?", speak:"evolve", options:["Evolucionar","Colonizar","Despegar","Interferir"], answer:"Evolucionar", expl:"'evolve' /ɪˈvɒlv/ = evolucionar." },
+  { id:"u7_5", unit:7, type:"mc", prompt:"We ___ probably won't have flying cars soon.", speak:"We probably won't have flying cars soon.", options:["- (está bien así)","will","would","not"], answer:"- (está bien así)", expl:"En negativa, adverbios como 'probably / definitely' van DELANTE de 'won't'." },
+
+  // UNIT 8
+  { id:"u8_1", unit:8, type:"mc", prompt:"Someone ___ my wallet at yesterday's party.", speak:"Someone stole my wallet at yesterday's party.", options:["stole","robbed","burgled","mugged"], answer:"stole", expl:"'steal' se usa con objetos (lo que se roba). 'rob' con lugares o personas." },
+  { id:"u8_2", unit:8, type:"mc", prompt:"Several houses were ___ in the neighbourhood.", speak:"Several houses were burgled in the neighbourhood.", options:["burgled","stolen","robbed of","picked"], answer:"burgled", expl:"'burgle' significa forzar la entrada a una casa/lugar para robar." },
+  { id:"u8_3", unit:8, type:"mc", prompt:"Non-defining relative clause: The thief, ___ had been arrested twice, escaped.", speak:"The thief, who had been arrested twice, escaped.", options:["who","that","which","- (omitir)"], answer:"who", expl:"En las 'non-defining relative clauses' (entre comas) NO se puede usar 'that' ni omitir el pronombre." },
+  { id:"u8_4", unit:8, type:"mc", prompt:"¿Qué significa 'witness'?", speak:"witness", options:["Testigo","Ladrón","Sospechoso","Veredicto"], answer:"Testigo", expl:"'witness' /ˈwɪtnəs/ = testigo." },
+  { id:"u8_5", unit:8, type:"mc", prompt:"She ___ a film star.", speak:"She looks like a film star.", options:["looks like","looks","seems","seems like to"], answer:"looks like", expl:"Usamos 'look like + sustantivo' para comparar apariencia física." },
+
+  // UNIT 9
+  { id:"u9_1", unit:9, type:"mc", prompt:"She carried on ___ him for months.", speak:"She carried on visiting him for months.", options:["visiting","to visit","visit","visited"], answer:"visiting", expl:"Los verbos 'continue, go on, carry on, keep (on)' van seguidos de verbo en -ing." },
+  { id:"u9_2", unit:9, type:"mc", prompt:"¿Qué significa 'touch wood'?", speak:"touch wood", options:["Tocar madera","Cruzar los dedos","Pedir un deseo","Derramar sal"], answer:"Tocar madera", expl:"'touch wood' = tocar madera (Unit 9 Useful expressions)." },
+  { id:"u9_3", unit:9, type:"mc", prompt:"Preposición de tiempo: I was born ___ 1st January.", speak:"I was born on 1st January.", options:["on","in","at","by"], answer:"on", expl:"Usamos 'on' con días de la semana y fechas concretas." },
+  { id:"u9_4", unit:9, type:"mc", prompt:"¿Qué significa 'four-leaf clover'?", speak:"four-leaf clover", options:["Trébol de cuatro hojas","Herradura","Urraca","Amuleto"], answer:"Trébol de cuatro hojas", expl:"'four-leaf clover' = trébol de cuatro hojas." },
+  { id:"u9_5", unit:9, type:"mc", prompt:"¿Qué significa 'fingers crossed'?", speak:"fingers crossed", options:["Dedos cruzados","Contener la respiración","Evitar la mala suerte","Soplar las velas"], answer:"Dedos cruzados", expl:"'fingers crossed' = cruzar los dedos para desear suerte." },
+
+  // UNIT 10: VERB TENSES & MODALS
+  { id:"u10_1", unit:10, type:"mc", prompt:"Diferencia: You ___ tell your classmates (prohibición).", speak:"You mustn't tell your classmates.", options:["mustn't","don't have to","needn't","aren't required to"], answer:"mustn't", expl:"'mustn't' = prohibición. 'don't have to' = falta de obligación." },
+  { id:"u10_2", unit:10, type:"mc", prompt:"My hair is wet because I ___ swimming.", speak:"My hair is wet because I have been swimming.", options:["have been","was","am","had"], answer:"have been", expl:"Present Perfect Continuous enfatiza una actividad reciente con resultado visible en el presente." },
+  { id:"u10_3", unit:10, type:"mc", prompt:"He ___ have a gold medal because he finished third.", speak:"He can't have a gold medal because he finished third.", options:["can't","mustn't","shouldn't","may not"], answer:"can't", expl:"Deducción lógica negativa con certeza: usamos 'can't'." },
+  { id:"u10_4", unit:10, type:"mc", prompt:"I've known Reza ___ he arrived in this country.", speak:"I've known Reza since he arrived in this country.", options:["since","for","ago","while"], answer:"since", expl:"'since' indica el punto de comienzo de una acción; 'for' indica duración." },
+  { id:"u10_5", unit:10, type:"mc", prompt:"We ___ to Barcelona a year ago.", speak:"We went to Barcelona a year ago.", options:["went","have gone","have been","had gone"], answer:"went", expl:"Con 'ago' NO se usa Present Perfect, siempre Past Simple." },
+  { id:"u10_6", unit:10, type:"mc", prompt:"When I was young, I ___ to the cinema every Saturday.", speak:"When I was young, I would go to the cinema every Saturday.", options:["would go","am going","have gone","will go"], answer:"would go", expl:"'would + infinitivo' describe acciones repetidas en el pasado (no estados)." }
+,
+
+  // EXTRA UNIT 1
+  { id:"u1_7", unit:1, type:"mc", prompt:"¿Qué significa 'fjord'?", speak:"fjord", options:["Fiordo","Glaciar","Duna","Meseta"], answer:"Fiordo", expl:"'fjord' /fjɔːd/ = fiordo (Unit 1 Wordlist)." },
+  { id:"u1_8", unit:1, type:"mc", prompt:"Completa: They are from ___ US but they live in ___ UK.", speak:"They are from the US but they live in the UK.", options:["the / the","- / -","the / -","- / the"], answer:"the / the", expl:"Con las siglas US y UK se mantiene el artículo 'the'." },
+  { id:"u1_9", unit:1, type:"mc", prompt:"¿Qué significa 'overpopulated'?", speak:"overpopulated", options:["Superpoblado","Aislado","Templado","Seco"], answer:"Superpoblado", expl:"'overpopulated' = superpoblado / con exceso de población." },
+  { id:"u1_10", unit:1, type:"mc", prompt:"Completa: Sean crossed the desert more ___ than Martha.", speak:"Sean crossed the desert more slowly than Martha.", options:["slowly","slow","slower","slowest"], answer:"slowly", expl:"Los adverbios terminados en -ly usan 'more / the most + adverbio'." },
+
+  // EXTRA UNIT 2
+  { id:"u2_6", unit:2, type:"mc", prompt:"¿Qué significa 'come up with' (a solution)?", speak:"come up with a solution", options:["Idear / proponer","Quedarse atrás","Prohibir","Comprobar"], answer:"Idear / proponer", expl:"'come up with' = ocurrírsele a alguien una idea o solución." },
+  { id:"u2_7", unit:2, type:"mc", prompt:"¿Qué significa 'fall behind'?", speak:"fall behind", options:["Quedarse atrás","Seguir el ritmo","Investigar","Respaldar"], answer:"Quedarse atrás", expl:"'fall behind' = quedarse atrás (opuesto a 'keep up with')." },
+  { id:"u2_8", unit:2, type:"mc", prompt:"Completa: She exercised very hard ___ lose weight.", speak:"She exercised very hard in order to lose weight.", options:["in order to","for","so that","in order not"], answer:"in order to", expl:"Para expresar finalidad con infinitivo: 'to / in order to + infinitivo'." },
+  { id:"u2_9", unit:2, type:"mc", prompt:"¿Qué significa 'relieve' (symptoms)?", speak:"relieve symptoms", options:["Aliviar","Empeorar","Clonar","Cultivar"], answer:"Aliviar", expl:"'relieve' /rɪˈliːv/ = aliviar (síntomas, dolor)." },
+
+  // EXTRA UNIT 3
+  { id:"u3_6", unit:3, type:"mc", prompt:"Completa: I'd save some money for retirement ___ you need it.", speak:"I'd save some money for retirement just in case you need it.", options:["just in case","unless","before","despite"], answer:"just in case", expl:"'in case / just in case' = por si / por si acaso." },
+  { id:"u3_7", unit:3, type:"mc", prompt:"¿Qué significa 'bring up' (a child)?", speak:"bring up a child", options:["Criar / educar","Retirarse","Envejecer","Olvidar"], answer:"Criar / educar", expl:"'bring up' = criar o educar a un hijo." },
+  { id:"u3_8", unit:3, type:"mc", prompt:"¿Qué significa 'susceptible'?", speak:"susceptible", options:["Propenso / vulnerable","Jubilado","Olvidadizo","Solitario"], answer:"Propenso / vulnerable", expl:"'susceptible' /səˈseptəbl/ = propenso o susceptible a algo." },
+  { id:"u3_9", unit:3, type:"mc", prompt:"Completa (1ª condicional): If you don't help her, she ___ the exercise.", speak:"If you don't help her, she will never finish the exercise.", options:["will never finish","never finishes","would never finish","had finished"], answer:"will never finish", expl:"First Conditional: If + Present Simple, will/won't + infinitivo." },
+
+  // EXTRA UNIT 4
+  { id:"u4_6", unit:4, type:"mc", prompt:"Completa: ___ about having the party in the garden?", speak:"What about having the party in the garden?", options:["What","Why","Let's","Shall"], answer:"What", expl:"Para hacer sugerencias con -ing usamos 'How about / What about + -ing'." },
+  { id:"u4_7", unit:4, type:"mc", prompt:"Énfasis: I don't like fruit, but I ___ like vegetables.", speak:"I don't like fruit, but I do like vegetables.", options:["do","am","have","did"], answer:"do", expl:"Usamos 'do / did' enfático en afirmativa para contrastar con una negación." },
+  { id:"u4_8", unit:4, type:"mc", prompt:"¿Qué significa 'the boomerang generation'?", speak:"the boomerang generation", options:["Jóvenes que vuelven a casa de sus padres","Familias monoparentales","Matrimonios tardíos","Abuelos cuidadores"], answer:"Jóvenes que vuelven a casa de sus padres", expl:"'the boomerang generation' = generación bumerán." },
+  { id:"u4_9", unit:4, type:"mc", prompt:"Completa: Nothing lasts forever, ___?", speak:"Nothing lasts forever, does it?", options:["does it","doesn't it","do they","is it"], answer:"does it", expl:"Con palabras negativas como 'nothing', la question tag va en afirmativa ('does it?')." },
+
+  // EXTRA UNIT 5
+  { id:"u5_6", unit:5, type:"mc", prompt:"¿Qué significa 'standing ovation'?", speak:"standing ovation", options:["Ovación en pie","Crítica negativa","Rodaje en exterior","Doblaje"], answer:"Ovación en pie", expl:"'standing ovation' = ovación de pie (Unit 5 Wordlist)." },
+  { id:"u5_7", unit:5, type:"mc", prompt:"Completa: There is ___ violence in this book that I can't read it.", speak:"There is so much violence in this book that I can't read it.", options:["so much","so many","such a","such many"], answer:"so much", expl:"Con sustantivos incontables singulares usamos 'so much ... that'." },
+  { id:"u5_8", unit:5, type:"mc", prompt:"¿Qué significa 'screenplay'?", speak:"screenplay", options:["Guion cinematográfico","Reparto","Estreno","Tráiler"], answer:"Guion cinematográfico", expl:"'screenplay' = guion de película." },
+  { id:"u5_9", unit:5, type:"mc", prompt:"Pasiva con modal: That type of advertising should ___.", speak:"That type of advertising should be banned.", options:["be banned","ban","been banned","being banned"], answer:"be banned", expl:"Voz pasiva con modal: modal + be + participio pasado." },
+
+  // EXTRA UNIT 6
+  { id:"u6_6", unit:6, type:"mc", prompt:"¿Qué significa 'worthwhile'?", speak:"worthwhile", options:["Que merece la pena","Gratuito","Urgente","Imposible"], answer:"Que merece la pena", expl:"'be worthwhile' = valer la pena / merecer el esfuerzo." },
+  { id:"u6_7", unit:6, type:"mc", prompt:"Sufijo: ¿Qué sustantivo deriva de 'refuse'?", speak:"refusal", options:["Refusal","Refusation","Refusment","Refusness"], answer:"Refusal", expl:"El sufijo -al forma sustantivos como 'refusal', 'proposal', 'denial'." },
+  { id:"u6_8", unit:6, type:"mc", prompt:"Deseo presente: If only she ___ to take the exam again.", speak:"If only she didn't have to take the exam again.", options:["didn't have","doesn't have","hadn't had","won't have"], answer:"didn't have", expl:"'if only + Past Simple' expresa deseo sobre una situación presente." },
+  { id:"u6_9", unit:6, type:"mc", prompt:"¿Qué significa 'famine'?", speak:"famine", options:["Hambruna","Sequía","Refugio","Subvención"], answer:"Hambruna", expl:"'famine' /ˈfæmɪn/ = hambruna." },
+
+  // EXTRA UNIT 7
+  { id:"u7_6", unit:7, type:"mc", prompt:"Completa: By the time you get there, the programme ___.", speak:"By the time you get there, the programme will have finished.", options:["will have finished","will finish","is finishing","has finished"], answer:"will have finished", expl:"'by the time' suele acompañar al Future Perfect." },
+  { id:"u7_7", unit:7, type:"mc", prompt:"¿Qué significa 'weather forecast'?", speak:"weather forecast", options:["Previsión meteorológica","Satélite","Nave espacial","Ola de calor"], answer:"Previsión meteorológica", expl:"'weather forecast' = pronóstico o previsión del tiempo." },
+  { id:"u7_8", unit:7, type:"mc", prompt:"Completa: People ___ still be reading news in twenty years.", speak:"People will still be reading news in twenty years.", options:["will","would","have","are"], answer:"will", expl:"Con 'still' en Future Continuous: 'will still be + -ing'." },
+  { id:"u7_9", unit:7, type:"mc", prompt:"¿Qué significa 'backup copy'?", speak:"backup copy", options:["Copia de seguridad","Pantalla táctil","Radar","Cargador"], answer:"Copia de seguridad", expl:"'backup copy' = copia de seguridad." },
+
+  // EXTRA UNIT 8
+  { id:"u8_6", unit:8, type:"mc", prompt:"Completa: He was robbed ___ all his money in the street.", speak:"He was robbed of all his money in the street.", options:["of","from","by","with"], answer:"of", expl:"'rob someone/something OF something' indica lo que se ha robado." },
+  { id:"u8_7", unit:8, type:"mc", prompt:"Completa: The hotel ___ we stayed was very old.", speak:"The hotel where we stayed was very old.", options:["where","which","who","whose"], answer:"where", expl:"Usamos 'where' para lugares donde ocurre una acción." },
+  { id:"u8_8", unit:8, type:"mc", prompt:"Completa: He hasn't called me this week, ___ is very strange.", speak:"He hasn't called me this week, which is very strange.", options:["which","who","that","where"], answer:"which", expl:"'which' en cláusulas explicativas puede referirse a toda la oración anterior." },
+  { id:"u8_9", unit:8, type:"mc", prompt:"¿Qué significa 'arson'?", speak:"arson", options:["Incendio provocado","Chantaje","Secuestro","Allanamiento"], answer:"Incendio provocado", expl:"'arson' = incendio provocado; 'arsonist' = pirómano." },
+
+  // EXTRA UNIT 9
+  { id:"u9_6", unit:9, type:"mc", prompt:"Preposición de tiempo: The shop is open ___ two to four.", speak:"The shop is open from two to four.", options:["from","since","by","until"], answer:"from", expl:"'from ... to ...' marca comienzo y final de un intervalo." },
+  { id:"u9_7", unit:9, type:"mc", prompt:"Comportamiento habitual: My father ___ take us out for no reason.", speak:"My father would sometimes take us out for no reason.", options:["would","will","is","has"], answer:"would", expl:"'would + infinitivo' indica hábitos pasados (con matiz nostálgico)." },
+  { id:"u9_8", unit:9, type:"mc", prompt:"¿Qué significa 'drain'?", speak:"drain", options:["Desagüe","Escalera","Espejo","Cuerda"], answer:"Desagüe", expl:"'drain' /dreɪn/ = desagüe." },
+  { id:"u9_9", unit:9, type:"mc", prompt:"Preposición de movimiento: They ran ___ the street.", speak:"They ran across the street.", options:["across","at","in","on"], answer:"across", expl:"'across' indica cruzar de un lado a otro." },
+
+  // EXTRA UNIT 10
+  { id:"u10_7", unit:10, type:"mc", prompt:"State verbs: I ___ a house by the sea.", speak:"I have a house by the sea.", options:["have","am having","was having","have been having"], answer:"have", expl:"'have' en sentido de posesión es un state verb; no suele ir en continuo." },
+  { id:"u10_8", unit:10, type:"mc", prompt:"Past Perfect: When we arrived, they ___ already made dinner.", speak:"When we arrived, they had already made dinner.", options:["had","have","were","did"], answer:"had", expl:"Past Perfect (had + participio) para una acción anterior a otra en el pasado." },
+  { id:"u10_9", unit:10, type:"mc", prompt:"Permiso legal: Students ___ allowed to ask questions after class.", speak:"Students are allowed to ask questions after class.", options:["are","do","have","can"], answer:"are", expl:"'be allowed to + infinitivo' expresa permiso (a menudo legal o normativo)." },
+  { id:"u10_10", unit:10, type:"mc", prompt:"Used to: Did you ___ wear contact lenses at university?", speak:"Did you use to wear contact lenses at university?", options:["use to","used to","using to","uses to"], answer:"use to", expl:"En interrogativa y negativa con 'did', se escribe 'use to' (sin -d)." }
+
+];
+
+// STATE
+let state = JSON.parse(localStorage.getItem("te_b21_state") || "null") || {
+  xp: 0,
+  streak: 0,
+  lastDate: null,
+  totalAnswered: 0,
+  totalCorrect: 0,
+  unitProgress: {},
+  wrongIds: [],
+  seenIds: [],
+  recentIds: []
+};
+
+let sessionQueue = [];
+let sessionIdx = 0;
+let sessionCorrect = 0;
+let sessionXP = 0;
+let hearts = 5;
+let selectedOption = null;
+let wbSelected = [];
+let checked = false;
+let currentQ = null;
+let timerInterval = null;
+let timeLeft = 300;
+let audioCtx = null;
+
+function saveState() {
+  try { localStorage.setItem("te_b21_state", JSON.stringify(state)); } catch(e){}
+  updateTopBar();
+}
+
+function updateTopBar() {
+  document.getElementById("topStreak").textContent = state.streak;
+  document.getElementById("topXP").textContent = state.xp;
+  document.getElementById("topHearts").textContent = hearts;
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderUnits() {
+  const el = document.getElementById("unitList");
+  el.innerHTML = "";
+  UNITS.forEach(u => {
+    const total = QUESTIONS.filter(q => q.unit === u.id).length;
+    const done = Math.min(total, state.unitProgress[u.id] || 0);
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    const div = document.createElement("div");
+    div.className = "unit-card";
+    div.onclick = () => startUnitSession(u.id);
+    div.innerHTML = `
+      <div class="unit-icon">${u.icon}</div>
+      <div class="unit-info">
+        <div class="unit-title">${u.title}</div>
+        <div class="unit-sub">${u.desc}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div style="font-weight:800;font-size:12px;color:#777;">${pct}%</div>
+    `;
+    el.appendChild(div);
+  });
+}
+
+function switchTab(tab) {
+  stopSpeech();
+  clearInterval(timerInterval);
+  document.getElementById("feedbackBar").classList.remove("show");
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("bottomNav").style.display = "block";
+  if (tab === "learn") {
+    document.getElementById("viewLearn").classList.add("active");
+    document.getElementById("navLearn").classList.add("active");
+    renderUnits();
+  } else if (tab === "progress") {
+    document.getElementById("viewProgress").classList.add("active");
+    document.getElementById("navProgress").classList.add("active");
+    document.getElementById("stStreak").textContent = state.streak;
+    document.getElementById("stXP").textContent = state.xp;
+    const acc = state.totalAnswered ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
+    document.getElementById("stAcc").textContent = acc + "%";
+    document.getElementById("stWrong").textContent = state.wrongIds.length;
+  }
+}
+
+function pickQuestions(pool, maxCount) {
+  const recent = new Set(state.recentIds || []);
+  const unseen = shuffle(pool.filter(q => !state.seenIds.includes(q.id)));
+  const wrongFresh = shuffle(pool.filter(q => state.wrongIds.includes(q.id) && !recent.has(q.id)));
+  const olderSeen = shuffle(pool.filter(q => state.seenIds.includes(q.id) && !recent.has(q.id) && !state.wrongIds.includes(q.id)));
+  const fallback = shuffle(pool.filter(q => !unseen.includes(q) && !wrongFresh.includes(q) && !olderSeen.includes(q)));
+  return [...unseen, ...wrongFresh, ...olderSeen, ...fallback].slice(0, maxCount);
+}
+
+function startUnitSession(unitId) {
+  const pool = QUESTIONS.filter(q => q.unit === unitId);
+  startSession(pickQuestions(pool, 6));
+}
+
+function startQuickSession() {
+  startSession(pickQuestions(QUESTIONS, 10));
+}
+
+function startWrongSession() {
+  const pool = QUESTIONS.filter(q => state.wrongIds.includes(q.id));
+  if (!pool.length) {
+    alert("¡No tienes fallos pendientes! Empezamos un repaso rápido.");
+    startQuickSession();
+    return;
+  }
+  startSession(shuffle(pool).slice(0, 10));
+}
+
+function startSession(questions) {
+  sessionQueue = questions;
+  sessionIdx = 0;
+  sessionCorrect = 0;
+  sessionXP = 0;
+  hearts = 5;
+  timeLeft = 300;
+  updateTopBar();
+  document.getElementById("bottomNav").style.display = "none";
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("viewQuiz").classList.add("active");
+  clearInterval(timerInterval);
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      finishSession();
+    }
+  }, 1000);
+  renderQuestion();
+}
+
+function updateTimerUI() {
+  const m = String(Math.floor(Math.max(0, timeLeft) / 60)).padStart(2, "0");
+  const s = String(Math.max(0, timeLeft) % 60).padStart(2, "0");
+  document.getElementById("quizTimer").textContent = `${m}:${s}`;
+}
+
+function renderQuestion() {
+  stopSpeech();
+  checked = false;
+  selectedOption = null;
+  wbSelected = [];
+  document.getElementById("feedbackBar").classList.remove("show");
+  const checkBtn = document.getElementById("checkBtn");
+  checkBtn.disabled = true;
+  checkBtn.style.display = "block";
+
+  if (sessionIdx >= sessionQueue.length || hearts <= 0) {
+    finishSession();
+    return;
+  }
+  currentQ = sessionQueue[sessionIdx];
+  const pct = Math.round((sessionIdx / sessionQueue.length) * 100);
+  document.getElementById("quizProgress").style.width = pct + "%";
+
+  const body = document.getElementById("quizBody");
+  const typeLabel = currentQ.type === "wb" ? "Ordena la frase" : "Elige la respuesta correcta";
+  let html = `
+    <div class="q-type">${typeLabel} · Unit ${currentQ.unit === 10 ? "Verbos/Modales" : currentQ.unit}</div>
+    <h2 class="q-prompt">${currentQ.prompt}</h2>
+    <div class="audio-row">
+      <button class="btn btn-gray btn-sm" onclick="speakText(currentQ.speak || currentQ.prompt, 0.95)">🔊 Escuchar</button>
+      <button class="btn btn-gray btn-sm" onclick="speakText(currentQ.speak || currentQ.prompt, 0.65)">🐢 Lento</button>
+    </div>
+  `;
+
+  if (currentQ.type === "mc") {
+    const opts = shuffle(currentQ.options);
+    html += `<div class="options">` + opts.map(o =>
+      `<button class="option" onclick="selectOpt(this, ${JSON.stringify(o).replace(/"/g,'&quot;')})">${o}</button>`
+    ).join("") + `</div>`;
+  } else if (currentQ.type === "wb") {
+    const words = shuffle(currentQ.words);
+    html += `
+      <div class="wb-answer" id="wbAnswer"></div>
+      <div class="wb-bank" id="wbBank">` +
+      words.map((w, i) => `<button class="chip" data-idx="${i}" onclick="toggleWord(this, ${JSON.stringify(w).replace(/"/g,'&quot;')})">${w}</button>`).join("") +
+      `</div>`;
+  }
+  body.innerHTML = html;
+}
+
+function selectOpt(btn, val) {
+  if (checked) return;
+  document.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+  btn.classList.add("selected");
+  selectedOption = val;
+  document.getElementById("checkBtn").disabled = false;
+}
+
+function toggleWord(btn, word) {
+  if (checked) return;
+  const answerDiv = document.getElementById("wbAnswer");
+  const bankDiv = document.getElementById("wbBank");
+  if (btn.parentElement === bankDiv) {
+    answerDiv.appendChild(btn);
+    wbSelected.push(word);
+  } else {
+    bankDiv.appendChild(btn);
+    const idx = wbSelected.indexOf(word);
+    if (idx > -1) wbSelected.splice(idx, 1);
+  }
+  document.getElementById("checkBtn").disabled = wbSelected.length === 0;
+}
+
+function playTone(ok) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = ok ? "sine" : "triangle";
+    osc.frequency.setValueAtTime(ok ? 580 : 220, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(ok ? 880 : 150, audioCtx.currentTime + 0.14);
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.16);
+  } catch(e){}
+}
+
+function checkAnswer() {
+  if (checked) return;
+  checked = true;
+  let userAns = currentQ.type === "wb" ? wbSelected.join(" ") : selectedOption;
+  const isOk = userAns === currentQ.answer;
+
+  state.totalAnswered++;
+  if (!state.seenIds.includes(currentQ.id)) state.seenIds.push(currentQ.id);
+  if (!Array.isArray(state.recentIds)) state.recentIds = [];
+  state.recentIds = state.recentIds.filter(id => id !== currentQ.id);
+  state.recentIds.push(currentQ.id);
+  if (state.recentIds.length > 35) state.recentIds = state.recentIds.slice(-35);
+
+  if (isOk) {
+    sessionCorrect++;
+    state.totalCorrect++;
+    sessionXP += 10;
+    state.xp += 10;
+    state.wrongIds = state.wrongIds.filter(id => id !== currentQ.id);
+    state.unitProgress[currentQ.unit] = (state.unitProgress[currentQ.unit] || 0) + 1;
+    playTone(true);
+  } else {
+    hearts = Math.max(0, hearts - 1);
+    if (!state.wrongIds.includes(currentQ.id)) state.wrongIds.push(currentQ.id);
+    playTone(false);
+  }
+
+  // Highlight options
+  if (currentQ.type === "mc") {
+    document.querySelectorAll(".option").forEach(btn => {
+      if (btn.textContent === currentQ.answer) btn.classList.add("correct");
+      else if (btn.textContent === selectedOption && !isOk) btn.classList.add("wrong");
+    });
+  }
+
+  saveState();
+  document.getElementById("checkBtn").style.display = "none";
+
+  const fb = document.getElementById("feedbackBar");
+  fb.className = "feedback-bar show " + (isOk ? "ok" : "err");
+  document.getElementById("fbTitle").textContent = isOk ? "¡Correcto! +10 XP" : "Respuesta incorrecta";
+  const ansBox = document.getElementById("fbAnswerBox");
+  const audWrap = document.getElementById("fbAudioWrap");
+  if (!isOk) {
+    ansBox.style.display = "block";
+    ansBox.textContent = "Correcta: " + currentQ.answer;
+    audWrap.style.display = "block";
+  } else {
+    ansBox.style.display = "none";
+    audWrap.style.display = "none";
+  }
+  document.getElementById("fbExpl").textContent = currentQ.expl;
+  const nextBtn = document.getElementById("fbNextBtn");
+  nextBtn.className = "btn " + (isOk ? "btn-green" : "btn-red");
+}
+
+function nextQuestion() {
+  sessionIdx++;
+  renderQuestion();
+}
+
+function exitQuiz() {
+  stopSpeech();
+  clearInterval(timerInterval);
+  switchTab("learn");
+}
+
+function finishSession() {
+  stopSpeech();
+  clearInterval(timerInterval);
+  document.getElementById("feedbackBar").classList.remove("show");
+  const today = new Date().toISOString().slice(0, 10);
+  if (state.lastDate !== today) {
+    const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    state.streak = (state.lastDate === y) ? state.streak + 1 : 1;
+    state.lastDate = today;
+  }
+  saveState();
+  const acc = sessionQueue.length ? Math.round((sessionCorrect / Math.max(1, sessionIdx)) * 100) : 0;
+  document.getElementById("sumXP").textContent = "+" + sessionXP;
+  document.getElementById("sumAcc").textContent = acc + "%";
+  document.getElementById("sumTitle").textContent = hearts > 0 ? "¡Sesión completada!" : "¡Te quedaste sin vidas!";
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("viewSummary").classList.add("active");
+  document.getElementById("bottomNav").style.display = "block";
+}
+
+// Speech
+function stopSpeech() {
+  try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch(e){}
+}
+function speakText(text, rate) {
+  if (!("speechSynthesis" in window)) {
+    alert("Tu navegador no soporta lectura de voz.");
+    return;
+  }
+  stopSpeech();
+  const clean = String(text).replace(/___/g, " ... ");
+  const u = new SpeechSynthesisUtterance(clean);
+  u.rate = rate || 0.95;
+  const voices = window.speechSynthesis.getVoices();
+  const gb = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-gb"));
+  const us = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-us"));
+  if (gb) u.voice = gb;
+  else if (us) u.voice = us;
+  u.lang = gb ? "en-GB" : "en-US";
+  window.speechSynthesis.speak(u);
+}
+function speakAnswer() {
+  if (currentQ) speakText(currentQ.answer, 0.9);
+}
+
+// Backup
+function exportProgress() {
+  document.getElementById("backupArea").value = JSON.stringify(state);
+}
+function importProgress() {
+  try {
+    const data = JSON.parse(document.getElementById("backupArea").value.trim());
+    if (typeof data.xp === "number") {
+      state = data;
+      saveState();
+      switchTab("progress");
+      alert("¡Progreso restaurado correctamente!");
+    } else alert("Código no válido.");
+  } catch(e) {
+    alert("El texto pegado no es un código válido.");
+  }
+}
+
+updateTopBar();
+renderUnits();
+</script>
+</body>
+</html>
